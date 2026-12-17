@@ -146,32 +146,52 @@ export async function handleRecipes(req: Request, env: ServerEnv, ip: string): P
 
   const model = (env.GEMINI_MODEL || 'gemini-3.5-flash-lite').replace(/[^a-z0-9.\-]/gi, '');
   const prompt = buildRecipePrompt(parsed.items, { servings: parsed.servings, mood: parsed.mood, lang: parsed.lang });
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 25_000);
-  try {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-      method: 'POST',
-      signal: ctrl.signal,
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify({
-        contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 4096 },
-      }),
-    });
-    if (!res.ok) {
-      console.error('[recipes] Gemini respondeu', res.status); // só o status, nunca a chave nem o corpo
-      return json(502, { error: 'A IA não respondeu agora. Tente de novo.' }, cors);
+  const deadline = Date.now() + 27_000;
+  // O modelo às vezes devolve JSON cortado ou malformado: tenta de novo uma vez antes de desistir.
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    const left = deadline - Date.now();
+    if (left < 4_000) break;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), left);
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: 'POST',
+        signal: ctrl.signal,
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 8192, temperature: 0.8 },
+        }),
+      });
+      if (!res.ok) {
+        console.error('[recipes] Gemini respondeu', res.status); // só o status, nunca a chave nem o corpo
+        if (res.status === 429 || res.status === 400 || res.status === 403) break;
+        continue;
+      }
+      const data = await res.json() as { candidates?: { finishReason?: string; content?: { parts?: { text?: string; thought?: boolean }[] } }[] };
+      const cand = data.candidates?.[0];
+      const out = cand?.content?.parts?.filter(p => !p.thought).map(p => p.text ?? '').join('') ?? '';
+      const parsedOut = extractJson(out);
+      if (!parsedOut) { console.error('[recipes] JSON inválido, tentativa', attempt, 'finish', cand?.finishReason, 'len', out.length); continue; }
+      const recipes = sanitizeRecipes(parsedOut);
+      if (!recipes.length) { console.error('[recipes] nenhuma receita válida, tentativa', attempt); continue; }
+      return json(200, { recipes }, cors);
+    } catch (e) {
+      console.error('[recipes] falha', (e as Error).name, 'tentativa', attempt);
+    } finally {
+      clearTimeout(timer);
     }
-    const data = await res.json() as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
-    const out = data.candidates?.[0]?.content?.parts?.map(p => p.text ?? '').join('') ?? '';
-    const recipes = sanitizeRecipes(JSON.parse(out.replace(/^```(?:json)?|```$/g, '').trim()));
-    return json(200, { recipes }, cors);
-  } catch (e) {
-    console.error('[recipes] falha', (e as Error).name);
-    return json(502, { error: 'A IA não respondeu agora. Tente de novo.' }, cors);
-  } finally {
-    clearTimeout(timer);
   }
+  return json(502, { error: 'A IA não respondeu agora. Tente de novo.' }, cors);
+}
+
+/** Lê o JSON do modelo, tolerando cercas de código e texto antes ou depois do objeto. */
+export function extractJson(out: string): unknown {
+  const s = out.replace(/^\s*```(?:json)?/i, '').replace(/```\s*$/, '').trim();
+  try { return JSON.parse(s); } catch { /* tenta recortar abaixo */ }
+  const i = s.indexOf('{'), j = s.lastIndexOf('}');
+  if (i < 0 || j <= i) return null;
+  try { return JSON.parse(s.slice(i, j + 1)); } catch { return null; }
 }
 
 export const clientIp = (req: Request) =>

@@ -186,11 +186,7 @@ img { display: block; max-width: 100%; }
 .note { background: #F3E4BC; border-radius: 22px; padding: 12px 16px; font-size: 14.5px; color: #5c4a14; }
 .cooking { display: grid; justify-items: center; gap: 8px; padding: 30px 0; }
 .cooking b { font: 400 26px var(--display); color: var(--cobalt); }
-.pot { position: relative; width: 240px; height: 220px; }
-.pot-basket { position: absolute; width: 150px; left: 45px; top: 70px; animation: shake 1.1s ease-in-out infinite; }
-.orbit { position: absolute; width: 80px; left: 80px; top: 70px; animation: orbit 2.4s linear infinite; }
 .o1 { animation-delay: -.8s; } .o2 { animation-delay: -1.6s; }
-@keyframes orbit { from { transform: rotate(0) translateX(100px) rotate(0) } to { transform: rotate(360deg) translateX(100px) rotate(-360deg) } }
 @keyframes shake { 0%,100% { transform: rotate(-5deg) } 50% { transform: rotate(5deg) translateY(-6px) } }
 .dots { display: flex; gap: 6px; } .dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--terra); animation: blink 1s infinite; }
 .dots i:nth-child(2) { animation-delay: .2s } .dots i:nth-child(3) { animation-delay: .4s }
@@ -267,3 +263,20 @@ img { display: block; max-width: 100%; }
 .dock-text b { font: 400 17px/1.15 var(--display); }
 .dock-text span { font-size: 13px; opacity: .8; }
 @media (max-width: 400px) { .dock-text span { display: none; } }
+
+/* carregando: a cesta com os ingredientes escolhidos pulando dentro */
+.pot { position: relative; width: 230px; height: 210px; margin-top: 10px; }
+.pot-basket { position: absolute; inset: auto 0 0 0; width: 100%; z-index: 9; animation: potSway 1.8s ease-in-out infinite; transform-origin: 50% 90%; }
+.pot-pile { position: absolute; inset: 0 8% 14%; z-index: 10; }
+.pot-pile .hop { position: absolute; width: 34%; transform: translateX(-50%); }
+.pot-pile .hop img { width: 100%; display: block; filter: drop-shadow(0 3px 0 rgba(31,36,33,.15)); }
+.pot-pile .hop { animation: hopIn .9s cubic-bezier(.3,.7,.4,1) infinite; }
+@keyframes hopIn {
+  0%, 100% { transform: translateX(-50%) translateY(0) scale(1.06, .94); }
+  12% { transform: translateX(-50%) translateY(0) scale(1, 1); }
+  45% { transform: translateX(-50%) translateY(-58%) scale(.97, 1.04); }
+  80% { transform: translateX(-50%) translateY(0) scale(1, 1); }
+}
+@keyframes potSway { 0%, 100% { transform: rotate(-2deg) } 50% { transform: rotate(2deg) } }
+@media (prefers-reduced-motion: reduce) { .pot-pile .hop, .pot-basket { animation: none; } }
+.sub { font: italic 500 19px/1.3 'Fraunces', var(--display); color: var(--terra); letter-spacing: -.01em; }

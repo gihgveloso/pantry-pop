@@ -22,7 +22,10 @@ export const DISHES: DishArchetype[] = [
   d('salada_bowl', 'Salada', 'salgado', 'saladas e bowls frescos'),
   d('sanduiche_toast', 'Sanduíche / toast', 'salgado', 'sanduíches, torradas, toasts'),
   d('sopa_caldo', 'Sopa / caldo', 'salgado', 'sopas, caldos, cremes'),
-  d('grelhado_carne', 'Grelhado', 'salgado', 'carnes e frangos grelhados ou assados'),
+  d('grelhado_carne', 'Grelhado', 'salgado', 'carnes grelhadas ou assadas, bife, frango grelhado, sem molho'),
+  d('strogonoff', 'Strogonoff', 'salgado', 'strogonoff de carne ou frango com creme de leite, arroz e batata palha'),
+  d('ensopado_molho', 'Ao molho', 'salgado', 'frango ou carne ao molho, cremoso, ensopado, picadinho, carne de panela, fricassê'),
+  d('curry', 'Curry', 'salgado', 'curry, moqueca, ensopados com leite de coco, pratos de grão-de-bico ou lentilha com arroz'),
   d('frutos_do_mar', 'Frutos do mar', 'salgado', 'peixes e camarões'),
   d('omelete_ovos', 'Ovos', 'salgado', 'omelete, shakshuka, ovos mexidos'),
   d('torta_assado', 'Torta salgada', 'salgado', 'quiche, torta, escondidinho, gratinado'),
@@ -38,7 +41,9 @@ export const DISHES: DishArchetype[] = [
   d('mousse_pudim', 'Pudim', 'doce', 'pudim, flan, doces de leite condensado no forno'),
   d('mousse_chocolate', 'Mousse', 'doce', 'mousse de chocolate, sobremesas cremosas geladas'),
   d('torta_doce', 'Torta doce', 'doce', 'tortas de fruta, cheesecake'),
-  d('cookies_biscoitos', 'Cookies', 'doce', 'cookies, biscoitos, docinhos'),
+  d('cookies_biscoitos', 'Cookies', 'doce', 'cookies e biscoitos assados'),
+  d('brigadeiro_docinhos', 'Docinhos', 'doce', 'brigadeiro, beijinho, docinhos de festa, brigadeiro de colher, trufas'),
+  d('pave_gelado', 'Pavê', 'doce', 'pavê, torta gelada, bolo de pote, sobremesas em camadas na travessa'),
 ];
 
 export const DISH_BY_KEY: Record<string, DishArchetype> = Object.fromEntries(DISHES.map(x => [x.key, x]));

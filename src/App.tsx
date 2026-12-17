@@ -70,7 +70,7 @@ export default function App() {
   switch (route.page) {
     case 'despensa': page = <Pantry cat={route.cat} lines={basket.lines} onToss={toss} dockRef={dockRef} bump={bump} />; break;
     case 'cesta': page = <Cart basket={basket} servings={servings} mood={mood} onServings={setServings} onMood={setMood} onCook={cook} />; break;
-    case 'receitas': page = <Recipes loading={loading} results={results} savedKeys={savedKeys} onSave={toggleSave} onRetry={cook} hasBasket={basket.lines.length > 0} />; break;
+    case 'receitas': page = <Recipes loading={loading} results={results} savedKeys={savedKeys} onSave={toggleSave} onRetry={cook} hasBasket={basket.lines.length > 0} lines={basket.lines} />; break;
     case 'receita': {
       const list = route.from === 'salvas' ? saved : results.recipes;
       const r = list[route.idx];

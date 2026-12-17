@@ -263,8 +263,10 @@ export function Cart({ basket, servings, mood, onServings, onMood, onCook }: {
 }
 
 /* ───────────── Receitas ───────────── */
-export function Recipes({ loading, results, savedKeys, onSave, onRetry, hasBasket }: {
-  loading: boolean; results: Results; savedKeys: Set<string>; onSave: (r: Recipe) => void; onRetry: () => void; hasBasket: boolean;
+const cap = (s: string) => s ? s[0].toLocaleUpperCase() + s.slice(1) : s;
+
+export function Recipes({ loading, results, savedKeys, onSave, onRetry, hasBasket, lines = [] }: {
+  loading: boolean; results: Results; savedKeys: Set<string>; onSave: (r: Recipe) => void; onRetry: () => void; hasBasket: boolean; lines?: BasketLine[];
 }) {
   const { t } = useT();
   return (
@@ -275,7 +277,16 @@ export function Recipes({ loading, results, savedKeys, onSave, onRetry, hasBaske
       {loading && (
         <div className="cooking" role="status">
           <div className="pot">
-            {['dishes/massa.webp', 'dishes/mousse_chocolate.webp', 'dishes/batata_assada.webp'].map((s, k) => <img key={s} className={`orbit o${k}`} src={s} alt="" />)}
+            <div className="pot-pile">
+              {lines.slice(-9).map((l, k) => (
+                <span key={l.id} className="hop" style={{
+                  left: `${18 + (k % 3) * 32 + (l.x - .5) * 8}%`, bottom: `${30 - Math.floor(k / 3) * 14}%`,
+                  zIndex: 10 - Math.floor(k / 3), animationDelay: `${(k * 0.17) % 0.9}s`,
+                }}>
+                  <img src={ING_BY_ID[l.id]?.image} alt="" style={{ transform: `rotate(${l.tilt}deg)` }} />
+                </span>
+              ))}
+            </div>
             <img className="pot-basket" src="ui/basket.webp" alt="" />
           </div>
           <b>{t.cooking}</b>
@@ -305,7 +316,7 @@ export function Recipes({ loading, results, savedKeys, onSave, onRetry, hasBaske
               <span className="kind-pill">{r.kind === 'doce' ? t.sweet : t.savory}</span>
               <h2>{r.title}</h2>
               {r.summary && <p>{r.summary}</p>}
-              <span className="meta"><span><IconClock size={16} /> {r.timeMinutes} min</span><span><IconUsers size={16} /> {r.servings}</span><span>{r.difficulty}</span></span>
+              <span className="meta"><span><IconClock size={16} /> {r.timeMinutes} min</span><span><IconUsers size={16} /> {r.servings}</span><span>{cap(r.difficulty)}</span></span>
             </a>
             <button className={isSaved ? 'heart on' : 'heart'} onClick={() => onSave(r)} aria-label={t.save} aria-pressed={isSaved}>
               <IconHeart filled={isSaved} />
@@ -348,7 +359,7 @@ export function Detail({ recipe, back, saved, onSave }: { recipe?: Recipe; back:
         <div className="stats">
           <div><IconClock /><b>{recipe.timeMinutes} min</b><small>{t.time}</small></div>
           <div><IconUsers /><b>{recipe.servings}</b><small>{t.portions}</small></div>
-          <div><IconSpark /><b>{recipe.difficulty}</b><small>{t.level}</small></div>
+          <div><IconSpark /><b>{cap(recipe.difficulty)}</b><small>{t.level}</small></div>
         </div>
 
         <h2 className="sec">{t.ingredients} <small>{t.gathered(got.size, recipe.ingredients.length)}</small></h2>
