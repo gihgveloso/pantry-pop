@@ -11,9 +11,9 @@
 //  5. Corpo pequeno (8 KB), só JSON, só POST, timeout de 25 s.
 //  6. A resposta do modelo é validada e limpa antes de voltar ao app.
 //  7. Erros genéricos para o cliente; nada da chave ou da resposta crua vai para os logs.
-import { INGREDIENTS } from '../src/data/ingredients';
-import { DISH_BY_KEY } from '../src/data/dishes';
-import { buildRecipePrompt, type BasketItem, type Mood } from '../src/services/recipePrompt';
+import { INGREDIENTS } from '../src/data/ingredients.js';
+import { DISH_BY_KEY } from '../src/data/dishes.js';
+import { buildRecipePrompt, type BasketItem, type Mood } from '../src/services/recipePrompt.js';
 
 export interface ServerEnv {
   GEMINI_API_KEY?: string;

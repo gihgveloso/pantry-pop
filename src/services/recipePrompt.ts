@@ -1,7 +1,7 @@
 // Montagem do prompt da IA. Usado no servidor (/api/recipes) e no modo artifact do claude.ai.
-import { INGREDIENTS, SWEET_INGREDIENT_IDS } from '../data/ingredients';
-import { DISHES } from '../data/dishes';
-import { ING_EN, type Lang } from '../i18n';
+import { INGREDIENTS, SWEET_INGREDIENT_IDS } from '../data/ingredients.js';
+import { DISHES } from '../data/dishes.js';
+import { ING_EN, type Lang } from '../data/ingEn.js';
 
 export interface BasketItem { id: string; amount: number }
 export type Mood = 'tudo' | 'salgado' | 'doce';
